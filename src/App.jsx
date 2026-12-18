@@ -17,6 +17,9 @@ import {
   User,
   GraduationCap,
   PenTool,
+  Sparkles,
+  KeyRound,
+  Download,
 } from 'lucide-react';
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import {
@@ -74,6 +77,78 @@ export default function App() {
     status: '아이디어 메모',
     content: '',
   });
+
+  // Gemini AI 이미지 생성 상태 (사용자 API 키 입력 방식)
+  const [geminiApiKey, setGeminiApiKey] = useState(() => localStorage.getItem('gemini_api_key') || '');
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [imagePrompt, setImagePrompt] = useState('');
+  const [imageTargetTitle, setImageTargetTitle] = useState('');
+  const [generatedImageUrl, setGeneratedImageUrl] = useState('');
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+  const [imageError, setImageError] = useState('');
+
+  const handleSaveApiKey = (val) => {
+    setGeminiApiKey(val);
+    localStorage.setItem('gemini_api_key', val);
+  };
+
+  const openImageModal = (item) => {
+    setImageTargetTitle(item.title);
+    setImagePrompt(
+      `학술 에디토리얼 일러스트레이션 스타일: "${item.title}" 주제를 상징하는 세련되고 깊이 있는 미니멀 아트워크. 핵심 내용: ${item.summary.slice(0, 120)}`
+    );
+    setGeneratedImageUrl('');
+    setImageError('');
+    setIsImageModalOpen(true);
+  };
+
+  const handleGenerateImage = async (e) => {
+    e.preventDefault();
+    if (!geminiApiKey.trim()) {
+      setImageError('먼저 Gemini API 키를 입력해 주세요.');
+      return;
+    }
+    if (!imagePrompt.trim()) return;
+
+    setIsGeneratingImage(true);
+    setImageError('');
+    setGeneratedImageUrl('');
+
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${geminiApiKey.trim()}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: imagePrompt.trim() }] }],
+            generationConfig: {
+              responseModalities: ['IMAGE', 'TEXT'],
+            },
+          }),
+        }
+      );
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error?.message || '이미지 생성 요청에 실패했습니다.');
+      }
+
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const imagePart = parts.find((p) => p.inlineData?.data);
+      if (!imagePart) {
+        throw new Error('응답에 이미지가 포함되지 않았습니다. 프롬프트를 조금 바꿔 다시 시도해 주세요.');
+      }
+
+      const mimeType = imagePart.inlineData.mimeType || 'image/png';
+      setGeneratedImageUrl(`data:${mimeType};base64,${imagePart.inlineData.data}`);
+    } catch (err) {
+      console.error('이미지 생성 오류:', err);
+      setImageError(err.message || '이미지 생성 중 오류가 발생했습니다.');
+    } finally {
+      setIsGeneratingImage(false);
+    }
+  };
 
   // 로그인 상태 구독
   useEffect(() => {
@@ -651,15 +726,26 @@ export default function App() {
                           </span>
                         ))}
                       </div>
-                      <a
-                        href={item.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300 underline underline-offset-4"
-                      >
-                        <span>원문/자료 보기</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => openImageModal(item)}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-rose-400 hover:text-rose-300 transition cursor-pointer"
+                          title="이 자료를 바탕으로 AI 이미지 생성"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>AI 이미지</span>
+                        </button>
+                        <a
+                          href={item.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300 underline underline-offset-4"
+                        >
+                          <span>원문/자료 보기</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      </div>
                     </div>
                   </article>
                 ))}
@@ -917,6 +1003,105 @@ export default function App() {
           </section>
         )}
       </main>
+
+      {/* AI 이미지 생성 모달 */}
+      {isImageModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold text-amber-400 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Gemini AI 이미지 생성 (gemini-3.1-flash-lite-image)</span>
+                </p>
+                <h3 className="font-serif-kr text-lg font-bold text-white mt-1">
+                  {imageTargetTitle}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsImageModalOpen(false)}
+                className="text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* 사용자 Gemini API 키 입력 */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                <KeyRound className="w-3.5 h-3.5 text-amber-400" />
+                <span>내 Gemini API 키 (브라우저에만 저장됨)</span>
+              </label>
+              <input
+                type="password"
+                value={geminiApiKey}
+                onChange={(e) => handleSaveApiKey(e.target.value)}
+                placeholder="AIzaSy... 형태의 Gemini API 키를 입력하세요"
+                className="w-full px-3.5 py-2 text-sm bg-slate-950 text-white border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+            </div>
+
+            <form onSubmit={handleGenerateImage} className="space-y-3">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-300">
+                  이미지 생성 프롬프트 (자유롭게 수정 가능)
+                </label>
+                <textarea
+                  rows={3}
+                  value={imagePrompt}
+                  onChange={(e) => setImagePrompt(e.target.value)}
+                  className="w-full px-3.5 py-2 text-sm bg-slate-950 text-white border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+
+              {imageError && (
+                <p className="text-xs text-rose-400 bg-rose-950/50 border border-rose-800/60 px-3 py-2 rounded-lg">
+                  {imageError}
+                </p>
+              )}
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsImageModalOpen(false)}
+                  className="px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 rounded-xl cursor-pointer"
+                >
+                  닫기
+                </button>
+                <button
+                  type="submit"
+                  disabled={isGeneratingImage}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold bg-amber-500 text-slate-950 rounded-xl hover:bg-amber-400 transition cursor-pointer disabled:opacity-50"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>{isGeneratingImage ? '이미지 생성 중...' : '이미지 생성하기'}</span>
+                </button>
+              </div>
+            </form>
+
+            {generatedImageUrl && (
+              <div className="pt-4 border-t border-slate-800 space-y-3">
+                <img
+                  src={generatedImageUrl}
+                  alt={imageTargetTitle}
+                  className="w-full rounded-xl border border-slate-700 shadow-md"
+                />
+                <div className="flex justify-end">
+                  <a
+                    href={generatedImageUrl}
+                    download={`research-image-${Date.now()}.png`}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-slate-800 text-amber-300 border border-slate-700 rounded-xl hover:bg-slate-700 transition"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>이미지 다운로드</span>
+                  </a>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* 푸터 */}
       <footer className="border-t border-stone-200 bg-white/60 py-5 text-center text-xs text-stone-500">
