@@ -136,13 +136,14 @@ export default function App() {
     }
   };
 
-  // 초기 샘플 데이터 한 번에 채우기 (관리자 전용)
+  // 초기 샘플 데이터 한 번에 채우기 (관리자 전용, 중복 방지)
   const handleSeedSampleData = async () => {
     if (!isAdmin || seeding) return;
     setSeeding(true);
     try {
-      if (archives.length === 0) {
-        for (const item of INITIAL_ARCHIVES) {
+      const existingArchiveTitles = new Set(archives.map((a) => a.title));
+      for (const item of INITIAL_ARCHIVES) {
+        if (!existingArchiveTitles.has(item.title)) {
           const { id: _unused, ...rest } = item;
           await addDoc(collection(db, 'archives'), {
             ...rest,
@@ -150,8 +151,10 @@ export default function App() {
           });
         }
       }
-      if (ideas.length === 0) {
-        for (const item of INITIAL_IDEAS) {
+
+      const existingIdeaTitles = new Set(ideas.map((i) => i.title));
+      for (const item of INITIAL_IDEAS) {
+        if (!existingIdeaTitles.has(item.title)) {
           const { id: _unused, ...rest } = item;
           await addDoc(collection(db, 'ideas'), {
             ...rest,
@@ -433,7 +436,7 @@ export default function App() {
             <span>
               <strong>관리자 계정({ADMIN_EMAIL})</strong>으로 로그인되었습니다. 작성·수정·삭제한 내용은 데이터베이스에 영구 저장됩니다.
             </span>
-            {(archives.length === 0 || ideas.length === 0) && (
+            {(archives.length < INITIAL_ARCHIVES.length || ideas.length < INITIAL_IDEAS.length) && (
               <button
                 type="button"
                 onClick={handleSeedSampleData}
@@ -441,7 +444,7 @@ export default function App() {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-900 text-white text-xs font-semibold hover:bg-amber-800 transition cursor-pointer shrink-0 disabled:opacity-50"
               >
                 <Database className="w-3.5 h-3.5" />
-                <span>{seeding ? '샘플 데이터 저장 중...' : '샘플 데이터 한 번에 채우기'}</span>
+                <span>{seeding ? '샘플 데이터 저장 중...' : '샘플 데이터 채우기 (15+8건)'}</span>
               </button>
             )}
           </div>
