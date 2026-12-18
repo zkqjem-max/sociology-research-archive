@@ -14,6 +14,9 @@ import {
   Check,
   Tag,
   Database,
+  User,
+  GraduationCap,
+  PenTool,
 } from 'lucide-react';
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import {
@@ -397,6 +400,19 @@ export default function App() {
             >
               {ideas.length}
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('profile')}
+            className={`inline-flex items-center gap-2 py-3.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+              activeTab === 'profile'
+                ? 'border-amber-400 text-amber-400'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <User className="w-4 h-4" />
+            <span>연구자 프로필</span>
           </button>
         </div>
       </header>
@@ -816,6 +832,88 @@ export default function App() {
                 ))}
               </div>
             )}
+          </section>
+        )}
+        {/* 탭 3: 연구자 프로필 */}
+        {activeTab === 'profile' && (
+          <section className="space-y-6">
+            <div className="bg-slate-900/90 p-6 sm:p-8 rounded-2xl border border-slate-800 shadow-lg">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-slate-800">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-slate-950 font-serif-kr font-bold text-2xl shrink-0">
+                  임
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <h2 className="font-serif-kr text-2xl font-bold text-white">임정빈</h2>
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold">
+                      필명: 차새
+                    </span>
+                  </div>
+                  <p className="text-sm text-slate-300">
+                    경상국립대학교 사회학과 박사 · 사회학 연구자 · 웹소설 작가 · 비판적 인구학 연재 작가
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
+                <div className="space-y-3">
+                  <h3 className="inline-flex items-center gap-2 text-sm font-bold text-amber-400">
+                    <GraduationCap className="w-4 h-4" />
+                    <span>학술 연구 및 소속</span>
+                  </h3>
+                  <ul className="text-sm text-slate-300 space-y-2 leading-relaxed list-disc list-inside">
+                    <li>경상국립대학교 사회학과 박사 (사회학과 강사 및 사회적치유연구센터 연구원 활동)</li>
+                    <li>주요 연구: 마르크스 인구학, 상대적 과잉인구론, 저출생·지방소멸 정책 비판</li>
+                    <li>대학 공교육의 사교육화·지대추구 문제, 이행기 정의 및 5·18 관련 공동 연구</li>
+                  </ul>
+                </div>
+
+                <div className="space-y-3">
+                  <h3 className="inline-flex items-center gap-2 text-sm font-bold text-rose-400">
+                    <PenTool className="w-4 h-4" />
+                    <span>집필 및 콘텐츠 활동</span>
+                  </h3>
+                  <ul className="text-sm text-slate-300 space-y-2 leading-relaxed list-disc list-inside">
+                    <li>
+                      <strong>밀리로드 《상식에 의문을 던지는 비판적 인구학》</strong> 연재 작가 — 대학 ‘인구와 가족’ 강의를 바탕으로 저출산·고령화 담론 이면의 권력과 자본의 논리를 분석
+                    </li>
+                    <li>
+                      <strong>현대 판타지 웹소설 《사기의 신》</strong> 작가 (필명 ‘차새’, 총 5권 완결)
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="mt-6 pt-6 border-t border-slate-800 flex flex-wrap gap-3">
+                <a
+                  href="https://www.millie.co.kr/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400 transition"
+                >
+                  <span>밀리로드 《비판적 인구학》</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href="https://www.google.com/search?q=%EC%B0%A8%EC%83%88+%EC%82%AC%EA%B8%B0%EC%9D%98+%EC%8B%A0"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold hover:bg-slate-700 transition"
+                >
+                  <span>웹소설 《사기의 신》 검색</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href="https://www.dbpia.co.kr/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold hover:bg-slate-700 transition"
+                >
+                  <span>DBpia 학술 논문 검색</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
           </section>
         )}
       </main>
