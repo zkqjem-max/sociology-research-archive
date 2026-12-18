@@ -164,8 +164,8 @@ export default function App() {
       <header className="sticky top-0 z-20 bg-[#f8f7f4]/95 backdrop-blur border-b border-stone-200">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <p className="text-xs font-medium tracking-wider uppercase text-stone-500">
-              Sociology &amp; Political Economy
+            <p className="text-xs font-medium tracking-wider text-stone-500">
+              사회학 · 정치경제학 연구실
             </p>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
               연구 아카이브 &amp; 콘텐츠 아이디어
