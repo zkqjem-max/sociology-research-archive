@@ -294,15 +294,16 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f8f7f4] text-stone-900">
-      {/* 상단 헤더 */}
-      <header className="sticky top-0 z-20 bg-[#f8f7f4]/95 backdrop-blur border-b border-stone-200">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="min-h-screen flex flex-col bg-[#faf8f5] text-stone-900">
+      {/* 상단 학술지 스타일 마스트헤드 헤더 */}
+      <header className="sticky top-0 z-20 bg-[#faf8f5]/95 backdrop-blur border-b-2 border-stone-900/10">
+        <div className="h-1.5 bg-gradient-to-r from-rose-950 via-red-900 to-stone-900" />
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <p className="text-xs font-medium tracking-wider text-stone-500">
-              사회학 · 정치경제학 연구실
+            <p className="text-xs font-semibold tracking-widest text-red-900 mb-1">
+              사회학 · 공산주의 · 마르크스 · 정치경제학
             </p>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
+            <h1 className="font-serif-kr text-2xl sm:text-3xl font-bold tracking-tight text-stone-950">
               연구 아카이브 &amp; 콘텐츠 아이디어
             </h1>
           </div>
@@ -314,13 +315,13 @@ export default function App() {
             ) : user ? (
               <div className="flex items-center gap-2.5">
                 <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border ${
                     isAdmin
-                      ? 'bg-stone-900 text-white border-stone-900'
+                      ? 'bg-red-950 text-amber-50 border-red-950 shadow-xs'
                       : 'bg-stone-100 text-stone-700 border-stone-300'
                   }`}
                 >
-                  {isAdmin && <Shield className="w-3.5 h-3.5 text-amber-400" />}
+                  {isAdmin && <Shield className="w-3.5 h-3.5 text-amber-300" />}
                   <span>{isAdmin ? '관리자' : '방문자'} ({user.email})</span>
                 </span>
                 <button
@@ -336,9 +337,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleLogin}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-stone-800 border border-stone-300 hover:bg-stone-100 transition shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-stone-900 text-white hover:bg-red-950 transition shadow-xs cursor-pointer"
               >
-                <LogIn className="w-3.5 h-3.5 text-stone-600" />
+                <LogIn className="w-3.5 h-3.5" />
                 <span>관리자 로그인 (Google)</span>
               </button>
             )}
@@ -346,19 +347,25 @@ export default function App() {
         </div>
 
         {/* 내비게이션 탭 */}
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex gap-6 border-t border-stone-200/70">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex gap-8 border-t border-stone-200/80">
           <button
             type="button"
             onClick={() => setActiveTab('archive')}
-            className={`inline-flex items-center gap-2 py-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-2 py-3.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
               activeTab === 'archive'
-                ? 'border-stone-900 text-stone-900'
+                ? 'border-red-900 text-red-950'
                 : 'border-transparent text-stone-500 hover:text-stone-800'
             }`}
           >
             <BookOpen className="w-4 h-4" />
             <span>연구 아카이브</span>
-            <span className="ml-1 px-2 py-0.5 text-xs rounded-full bg-stone-200/80 text-stone-700">
+            <span
+              className={`ml-1 px-2 py-0.5 text-xs rounded-full ${
+                activeTab === 'archive'
+                  ? 'bg-red-900/10 text-red-900'
+                  : 'bg-stone-200/80 text-stone-600'
+              }`}
+            >
               {archives.length}
             </span>
           </button>
@@ -366,15 +373,21 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab('ideas')}
-            className={`inline-flex items-center gap-2 py-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-2 py-3.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
               activeTab === 'ideas'
-                ? 'border-stone-900 text-stone-900'
+                ? 'border-red-900 text-red-950'
                 : 'border-transparent text-stone-500 hover:text-stone-800'
             }`}
           >
             <Lightbulb className="w-4 h-4" />
             <span>콘텐츠 초고 및 아이디어</span>
-            <span className="ml-1 px-2 py-0.5 text-xs rounded-full bg-stone-200/80 text-stone-700">
+            <span
+              className={`ml-1 px-2 py-0.5 text-xs rounded-full ${
+                activeTab === 'ideas'
+                  ? 'bg-red-900/10 text-red-900'
+                  : 'bg-stone-200/80 text-stone-600'
+              }`}
+            >
               {ideas.length}
             </span>
           </button>
@@ -547,15 +560,15 @@ export default function App() {
                   : '검색 조건에 맞는 연구 자료가 없습니다.'}
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {filteredArchives.map((item) => (
                   <article
                     key={item.id}
-                    className="bg-white p-5 sm:p-6 rounded-2xl border border-stone-200 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between"
+                    className="bg-white p-6 rounded-2xl border border-stone-200 border-l-4 border-l-red-900 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-3 mb-2">
-                        <span className="text-xs font-medium text-stone-500">
+                        <span className="text-xs font-semibold tracking-wide text-red-900/80">
                           {item.author} · {item.year}
                         </span>
                         {isAdmin && (
@@ -569,7 +582,7 @@ export default function App() {
                           </button>
                         )}
                       </div>
-                      <h3 className="text-lg font-bold text-stone-900 leading-snug mb-2.5">
+                      <h3 className="font-serif-kr text-lg font-bold text-stone-950 leading-snug mb-3">
                         {item.title}
                       </h3>
                       <p className="text-sm text-stone-600 leading-relaxed mb-4">
